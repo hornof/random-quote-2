@@ -5,3 +5,10 @@
 export function pickIndex(n, r) {
   return Math.floor(r * n);
 }
+
+// Any index but current. The n - 1 others each get an equal slice of [0, 1): pick among n - 1 slots,
+// then step over current by adding 1 to every slot at or past it.
+export function pickOther(n, current, r) {
+  const i = Math.floor(r * (n - 1));
+  return i >= current ? i + 1 : i;
+}
