@@ -1,4 +1,4 @@
-// Setup card: proves the unit-test job runs. Card 1 replaces the placeholder page and adds the real unit tests.
+// The page is a full HTML page with a phone-width viewport.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
