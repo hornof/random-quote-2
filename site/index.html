@@ -44,6 +44,24 @@
     .author::before { content: "\2014\00A0"; }
     /* No marks around nothing: while the quote loads, or if it never does. */
     .quote:empty::before, .quote:empty::after, .author:empty::before { content: none; }
+    .another {
+      margin-top: 40px;
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 8px;
+      background: #0f6f6a;
+      color: #fff;
+      font: 600 17px Inter, system-ui, sans-serif;
+      cursor: pointer;
+    }
+    /* Only where a pointer can hover: phones keep :hover after a tap, so the darker teal would stick. */
+    @media (hover: hover) {
+      .another:hover { background: #0a4f4b; }
+    }
+    .another:focus-visible { outline: 3px solid #0f6f6a; outline-offset: 3px; }
+    /* main.js shows the button once a quote is on the page. */
+    .another[hidden] { display: none; }
   </style>
   <script type="module" src="main.js"></script>
 </head>
@@ -53,6 +71,7 @@
       <blockquote class="quote" data-testid="quote-text"></blockquote>
       <figcaption class="author" data-testid="quote-author"></figcaption>
     </figure>
+    <button type="button" class="another" data-testid="another-quote" hidden>Another quote</button>
   </main>
 </body>
 </html>
