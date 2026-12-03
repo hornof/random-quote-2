@@ -1,0 +1,12 @@
+{
+  "name": "random-quote-2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-timeout=30000",
+    "test:browser": "playwright test --project=chromium-375"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
