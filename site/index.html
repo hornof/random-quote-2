@@ -42,6 +42,8 @@
       color: #4a4a57;
     }
     .author::before { content: "\2014\00A0"; }
+    /* No marks around nothing: while the quote loads, or if it never does. */
+    .quote:empty::before, .quote:empty::after, .author:empty::before { content: none; }
   </style>
   <script type="module" src="main.js"></script>
 </head>

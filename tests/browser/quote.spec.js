@@ -25,6 +25,43 @@ async function loadWithRandom(page, r) {
 
 const textOf = (locator) => locator.evaluate((el) => el.textContent);
 
+// The quote marks and the dash are CSS ::before/::after content. Before the quote arrives (slow
+// network) or if quotes.js never loads, they must not show around empty elements.
+const marksShown = (page) =>
+  page.evaluate(() => {
+    const q = document.querySelector('[data-testid="quote-text"]');
+    const a = document.querySelector('[data-testid="quote-author"]');
+    const c = (el, pseudo) => getComputedStyle(el, pseudo).content;
+    return [c(q, '::before'), c(q, '::after'), c(a, '::before')].filter((v) => v !== 'none' && v !== 'normal');
+  });
+
+test('no quote marks or dash show while quotes.js is held back, and they appear with the quote', async ({ page }) => {
+  let release;
+  const held = new Promise((r) => (release = r));
+  await page.route('**/quotes.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  // Module scripts hold back DOMContentLoaded, so wait only for the page to arrive and the
+  // (still empty) quote element to be parsed.
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.getByTestId('quote-author').waitFor({ state: 'attached' });
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('quote-text')).toBeEmpty();
+  expect(await marksShown(page)).toEqual([]);
+  release();
+  await expect(page.getByTestId('quote-text')).not.toBeEmpty();
+  expect(await marksShown(page)).toEqual(['"“"', '"”"', '"— "']);
+});
+
+test('no quote marks or dash show when quotes.js fails to load', async ({ page }) => {
+  await page.route('**/quotes.js', (route) => route.fulfill({ status: 404, body: 'not found' }));
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('quote-text')).toBeEmpty();
+  expect(await marksShown(page)).toEqual([]);
+});
+
 for (let i = 0; i < N; i++) {
   const label = `quote ${i} (${QUOTES[i].author})`;
 
