@@ -1,4 +1,4 @@
-# PRD — random-quote-2   (status: DRAFT, revision 1)
+# PRD — random-quote-2   (status: APPROVED by hornof, 2026-12-02, revision 1)
 
 Source: PRD input [#1](https://github.com/hornof/random-quote-2/issues/1) (answers given 2026-12-02). Mockups: [canvas](https://claude.ai/artifact/Cs39WWRsjh4EL4mguwqpXo) (private link); screenshots go in [`mockups/`](mockups/README.md) after approval.
 
