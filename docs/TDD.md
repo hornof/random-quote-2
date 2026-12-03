@@ -1,4 +1,4 @@
-# TDD — random-quote-2   (status: DRAFT)
+# TDD — random-quote-2   (status: APPROVED 2026-12-02)
 
 From the approved [PRD](PRD.md) (gate 1, PR #5). Prototype level: one page.
 
