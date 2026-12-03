@@ -110,6 +110,30 @@ test('no button shows when quotes.js fails to load', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Another quote' })).toBeHidden();
 });
 
+test('with a mouse, hovering the button still darkens it', async ({ page }) => {
+  await loadWithQueue(page, [0.5]);
+  const button = page.getByRole('button', { name: 'Another quote' });
+  const bg = () => button.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg()).toBe('rgb(15, 111, 106)');
+  await button.hover();
+  expect(await bg()).toBe('rgb(10, 79, 75)');
+});
+
+test.describe('on a touch phone', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  // Phones apply :hover on tap and keep it, so a hover colour would stick after a press.
+  test('the button keeps its teal after a tap (no sticky hover colour)', async ({ page }) => {
+    await loadWithQueue(page, [0.5 / N, 0.5 / (N - 1)]);
+    const button = page.getByRole('button', { name: 'Another quote' });
+    const bg = () => button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await bg()).toBe('rgb(15, 111, 106)');
+    await button.tap();
+    expect((await shown(page)).text).toBe(QUOTES[1].text);
+    expect(await bg()).toBe('rgb(15, 111, 106)');
+  });
+});
+
 for (let i = 0; i < N; i++) {
   test(`R4: with quote ${i} (${QUOTES[i].author}) at 375 x 667 px, the button is at least 44 px tall and on screen`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });

@@ -55,7 +55,10 @@
       font: 600 17px Inter, system-ui, sans-serif;
       cursor: pointer;
     }
-    .another:hover { background: #0a4f4b; }
+    /* Only where a pointer can hover: phones keep :hover after a tap, so the darker teal would stick. */
+    @media (hover: hover) {
+      .another:hover { background: #0a4f4b; }
+    }
     .another:focus-visible { outline: 3px solid #0f6f6a; outline-offset: 3px; }
     /* main.js shows the button once a quote is on the page. */
     .another[hidden] { display: none; }
