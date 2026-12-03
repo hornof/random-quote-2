@@ -12,18 +12,18 @@ From the approved [PRD](PRD.md) (gate 1, PR #5). Prototype level: one page.
 - **Sketch:** `browser → GitHub Pages (index.html, main.js, pick.js, quotes.js)`. Read path: the browser loads the page, which imports the quotes and shows one. There is no write path. The owner changes `quotes.js` in a PR.
 - **Data:** all of it is the quotes file in the Git repo. GitHub is the backup, and nothing is lost on a redeploy.
 - **Hosting:** GitHub Pages at https://hornof.github.io/random-quote-2/. A GitHub Actions workflow (`actions/upload-pages-artifact` and `actions/deploy-pages`) deploys `site/` on every push to main. The repo's Pages source is set to "GitHub Actions", an admin setting that the setup card makes with the owner's `gh` login. The cost is $0, and there are no secrets.
-- **CI:** GitHub Actions, from apb's prototype CI template. It runs the unit tests and the browser tests on every PR and every push to main. The project has no build step, so the template's `npm run build` steps are dropped. Node 22 is pinned in `.nvmrc`, and every dev dependency is pinned to an exact version.
+- **CI:** GitHub Actions, from apb's prototype CI template. It runs the unit tests and the browser tests on every PR and every push to main. The project has no build step, so the template's `npm run build` steps are dropped. Node 22 is pinned in `.nvmrc`, every dev dependency is pinned to an exact version, and `package.json` sets `"type": "module"`.
 - **Previews:** GitHub Pages has no preview per PR, so the reviewer serves `site/` locally and posts screenshots at 375 px on the PR.
-- **Numbers:** a few visitors a day, about 3 KB of quotes, and five small files. All far inside the free tier.
+- **Numbers:** a few visitors a day, about 3 KB of quotes, and four small files. All far inside the free tier.
 
 ## Test plan
 | PRD check | Test | Kind |
 |---|---|---|
-| R1, quote on load | The test replaces `Math.random` before the page loads and steps it through 20 evenly spaced values, (i + 0.5) / 20. Each entry in `QUOTES` is shown exactly once, with its own author. A unit test checks `pickIndex` against the same values. | browser + unit |
-| R2, "Another quote" | 1,000 presses with the real `Math.random`: no quote twice in a row, and all 20 appear. A unit test runs `pickOther` for every `current` against evenly spaced values: it never returns `current`, and each other index comes up equally often. | browser + unit |
+| R1, quote on load | The test replaces `Math.random` before the page loads and steps it through 20 evenly spaced values, (i + 0.5) / 20. Each entry in `QUOTES` is shown exactly once, with its own author, and the author's top edge is at or below the quote's bottom edge. A unit test checks `pickIndex` against the same values. | browser + unit |
+| R2, "Another quote" | 1,000 presses with the real `Math.random`, run in one `page.evaluate` loop (`button.click()`, then read the quote text) so they fit the 30 s test time limit: no quote twice in a row, and all 20 appear. A unit test runs `pickOther` for every `current` against evenly spaced values: it never returns `current`, and each other index comes up equally often. | browser + unit |
 | R3, the quotes file | The unit test imports `QUOTES`: exactly 20 entries, no two texts the same, no empty field, every `source` on `wikiquote.org`, every text 25 words or fewer. The card 1 review opens every link and checks the wording, the author, Misattributed or Disputed, and the author's death year. | unit + review |
-| R4, readable at 375 × 667 px | The test makes the longest quote show by choosing its `Math.random` value, then checks: the page's scroll width is at most 375 px, the quote's font size is at least 18 px, and the quote fits on screen. Card 2 adds checks that the button is at least 44 px tall and its bottom edge is at most 667 px. | browser |
-| R5, live on GitHub Pages | After each merge, the orchestrator fetches https://hornof.github.io/random-quote-2/quotes.js and checks that it matches `site/quotes.js` on main. | live check |
+| R4, readable at 375 × 667 px | The test shows each of the 20 quotes in turn by choosing its `Math.random` value, waits for `document.fonts.ready`, then checks: the page's scroll width is at most 375 px, the quote's font size is at least 18 px, and the quote fits on screen. Card 2 adds checks that the button is at least 44 px tall and its bottom edge is at most 667 px. | browser |
+| R5, live on GitHub Pages | After each merge, once the merge commit's Pages deploy run has succeeded, the orchestrator fetches `https://hornof.github.io/random-quote-2/quotes.js?v=<commit sha>`, which skips GitHub Pages' cache of about 10 minutes, and checks that it matches `site/quotes.js` on main. | live check |
 
 Browser tests run in one browser at one width: Chromium at 375 × 667 px, through Playwright. The logic gets plain unit tests with Node's built-in `node:test`. No mutation testing, property-based tests, Lighthouse speed check, size limit, accessibility or contrast checks, live smoke test or rollback trial unless the human asks for one.
 
@@ -37,8 +37,8 @@ The setup card (CI, the Pages deploy and the setup check) comes first; the cards
    - Early look: the type, spacing and colours are a matter of taste.
    - On the PR, the human looks at the reviewer's 375 px screenshot and skims the 20 quotes in `site/quotes.js`, a minute or two. After the merge, the live address.
 2. **The "Another quote" button.** It adds `pickOther`, the button and its handler, plus the tests for R2 and R4 (button part).
-   - Needs: the setup card and piece 1 merged first.
-   - Can be built at the same time as: none, because it changes the same page and files as piece 1.
+   - Needs: the setup card and card 1 merged first.
+   - Can be built at the same time as: none, because it changes the same page and files as card 1.
    - On the PR, the human looks at the reviewer's 375 px screenshots before and after a press. After the merge, on the live site, they press the button a few times.
 
 ## Risks
@@ -49,13 +49,15 @@ The setup card (CI, the Pages deploy and the setup check) comes first; the cards
 ## Decided for you
 | # | Choice | What was chosen, and why |
 |---|---|---|
-| 1 | Framework and build | None: plain HTML, CSS and JS modules. A page this small doesn't need them, and with no build there's less to break. (Stack) |
-| 2 | Quotes file format | `site/quotes.js`, a JS module, not JSON. The page imports it with no fetch, and the unit test imports the same file. (Stack) |
-| 3 | Hosting and deploys | GitHub Pages, deployed by a GitHub Actions workflow on every push to main. Free, no secrets, and the PRD asked for Pages. (Stack) |
-| 4 | Previews | None per PR, because GitHub Pages has none. The reviewer posts 375 px screenshots instead. (Stack) |
-| 5 | Test tools | `node:test` for unit tests, with no dependency, and Playwright with Chromium at 375 × 667 px for browser tests. (Test plan) |
-| 6 | Local server for tests | `python3 -m http.server`, already on every Mac and CI runner, so no extra dependency. (Test plan) |
-| 7 | Randomness in tests | Tests replace `Math.random` to choose which quote shows; the pick functions take the random number as an argument. (Stack, Test plan) |
-| 8 | Splitting R4's checks | Card 1 checks the quote; card 2 adds the button checks, because the button arrives in card 2. (Test plan) |
+| 10 | R4 covers every quote | The R4 test checks all 20 quotes, not only the longest, because the quote with the most characters isn't always the tallest once wrapped, and checking all 20 costs little. From the review. (Test plan) |
+| 11 | Module type | `package.json` sets `"type": "module"`, so Node 22 doesn't warn on every unit-test run. From the review. (Stack) |
+| 12 | Framework and build | None: plain HTML, CSS and JS modules. A page this small doesn't need them, and with no build there's less to break. (Stack) |
+| 13 | Quotes file format | `site/quotes.js`, a JS module, not JSON. The page imports it with no fetch, and the unit test imports the same file. (Stack) |
+| 14 | Hosting and deploys | GitHub Pages, deployed by a GitHub Actions workflow on every push to main. Free, no secrets, and the PRD asked for Pages. (Stack) |
+| 15 | Previews | None per PR, because GitHub Pages has none. The reviewer posts 375 px screenshots instead. (Stack) |
+| 16 | Test tools | `node:test` for unit tests, with no dependency, and Playwright with Chromium at 375 × 667 px for browser tests. (Test plan) |
+| 17 | Local server for tests | `python3 -m http.server`, already on GitHub's runners and on this Mac, so no extra dependency. (Test plan) |
+| 18 | Randomness in tests | Tests replace `Math.random` to choose which quote shows; the pick functions take the random number as an argument. (Stack, Test plan) |
+| 19 | Splitting R4's checks | Card 1 checks the quote; card 2 adds the button checks, because the button arrives in card 2. (Test plan) |
 
 The human can overturn any of these at any time by its number.
