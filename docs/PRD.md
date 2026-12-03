@@ -20,17 +20,17 @@ A one-page site that shows a random quote with its author, and an "Another quote
 3. **Owner, changing a quote:** asks Claude to edit the one quotes file in a PR → merges it → the live site shows the new list.
 
 ## 5. Requirements
-1. **Quote on load:** when the page loads, it shows one quote from the list, picked at random with each quote equally likely, with its author below it. *Check: a test loads the page many times with a controlled random source; the shown text and author match an entry in the quotes file, and every entry can be picked.*
+1. **Quote on load:** when the page loads, it shows one quote from the list, picked at random with each quote equally likely, with its author below it. *Check: a test steps the random source through 20 evenly spaced values; each entry in the quotes file is shown exactly once, with its author.*
 2. **"Another quote" button:** a button labeled "Another quote" replaces the shown quote with one picked at random from the other 19. *Check: a test presses it 1,000 times; no two quotes in a row are the same, and all 20 appear.*
-3. **The quotes file:** exactly 20 quotes in one file in the repo, each with its text, its author, and a link to the Wikiquote page where its wording and author were checked. Each quote is 25 words or fewer. *Check: a test reads the file: 20 entries, no two texts the same, no empty field, every link on wikiquote.org, no text over 25 words.*
+3. **The quotes file:** exactly 20 quotes in one file in the repo, each with its text, its author, and a link to the Wikiquote page where its wording and author were checked. Each quote is 25 words or fewer. *Check: a test reads the file: 20 entries, no two texts the same, no empty field, every link on wikiquote.org, no text over 25 words; and the card 1 review opens every link and confirms the wording and author match, the quote isn't under Misattributed or Disputed, and the author died before 1956.*
 4. **Readable on a 375 px phone screen:** at 375 × 667 px, nothing scrolls sideways, the quote text is at least 18 px, the button is at least 44 px tall, and the longest quote and the button fit on screen without scrolling. *Check: a browser test at 375 × 667 px with the longest quote shown.*
-5. **Live on GitHub Pages:** the site is served at https://hornof.github.io/random-quote-2/ and updates after each merge to main. *Check: after each merge, the address loads and shows a quote.*
+5. **Live on GitHub Pages:** the site is served at https://hornof.github.io/random-quote-2/ and updates after each merge to main. *Check: after each merge, the live page's quotes match the quotes file on main.*
 
 ## 6. Design and UX
 As the mockups show: a white page, the quote large in an italic serif, the author in a smaller sans-serif below it, one teal "Another quote" button, all centered vertically. No accessibility, contrast or speed requirement unless the human asks for one.
 
 ## 7. Content
-20 short, well-known quotes old enough to be in the public domain, each checked word for word, with its author, on Wikiquote, kept in one file in the repo. They are picked and checked in build card 1. The rules for choosing them are in section 12.
+20 short, well-known public-domain quotes, each with its author, checked word for word on Wikiquote and kept in one file in the repo. They are picked and checked in build card 1. The rules for choosing them are in section 12.
 
 ## 8. Hosting and sharing
 Public repo; GitHub Pages at https://hornof.github.io/random-quote-2/; free.
@@ -50,7 +50,7 @@ None. The PRD input lists none, and a static page on GitHub Pages from a public 
 - Public repo, hosted on GitHub Pages; no deadline. (PRD input)
 - Build split: the setup card, then card 1 (the page with a random quote, live on GitHub Pages), then card 2 (the "Another quote" button). (PRD input)
 - Address: https://hornof.github.io/random-quote-2/, the repo's default Pages address. Decided for you.
-- Public domain: a quote counts if it was first published before 1931 and its author died before 1956, so it's free to use in the US and in countries that protect a work for 70 years after its author dies. Decided for you.
+- Public domain: a quote counts if it was first published before 1931 and its author died before 1956. That makes it free to use in the US and in countries where copyright lasts 70 years after the author's death. Decided for you.
 - Checking: a quote that Wikiquote lists as misattributed or disputed is left out. Decided for you.
 - "Short": 25 words or fewer, so the longest fits on a phone screen with the button. Decided for you.
 - What's shown: the quote and its author only, no source work or year. Decided for you.
