@@ -11,4 +11,4 @@ What's worth writing down:
 What isn't: routine progress ("wrote tests, they pass"), anything the board or the PR list already shows.
 
 ## 2026-12-02: Setup
-- Repo and board created. PRD input: (link added on the setup branch).
+- Repo and board created. PRD input: https://github.com/hornof/random-quote-2/issues/1
